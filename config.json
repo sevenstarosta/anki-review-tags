@@ -4,5 +4,6 @@
     "show_in_preview": true,
     "leaf_tag_only": true,
     "replace_underscores_and_hyphens": true,
-    "ignored_tags": []
+    "ignored_tags": [],
+    "ignore_subtags": true
 }

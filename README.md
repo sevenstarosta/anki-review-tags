@@ -26,6 +26,7 @@ Edit via **Tools → Add-ons → Clickable Review Tags → Config** (defaults in
 | `leaf_tag_only` | `true` | Show only the last segment of hierarchical tags (`a::b::c` → `c`) |
 | `replace_underscores_and_hyphens` | `true` | Replace `_` and `-` with spaces in displayed labels |
 | `ignored_tags` | `[]` | Case-insensitive list of tags to hide |
+| `ignore_subtags` | `true` | Also hide hierarchical subtags of `ignored_tags` (e.g. `Flagged` hides `Flagged::multilingual`) |
 
 ## Running Tests
 

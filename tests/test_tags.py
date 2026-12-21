@@ -39,6 +39,54 @@ class TestTagsFormatting(unittest.TestCase):
         )
         self.assertEqual(result, ["Science::Bio", "History"])
 
+    def test_filter_tags_ignore_subtags_enabled(self) -> None:
+        input_tags = [
+            "Flagged",
+            "Flagged::multilingual",
+            "flagged::multilingual::spanish",
+            "Flagged2",
+            "Other::Flagged",
+            "Keep",
+        ]
+        result = tags.filter_tags(
+            input_tags,
+            ignored_tags=["Flagged"],
+            ignore_subtags=True,
+        )
+        self.assertEqual(result, ["Flagged2", "Other::Flagged", "Keep"])
+
+    def test_filter_tags_ignore_subtags_disabled(self) -> None:
+        input_tags = [
+            "Flagged",
+            "Flagged::multilingual",
+            "flagged::multilingual::spanish",
+            "Keep",
+        ]
+        result = tags.filter_tags(
+            input_tags,
+            ignored_tags=["Flagged"],
+            ignore_subtags=False,
+        )
+        self.assertEqual(
+            result,
+            ["Flagged::multilingual", "flagged::multilingual::spanish", "Keep"],
+        )
+
+    def test_render_tags_html_respects_ignore_subtags(self) -> None:
+        self.assertEqual(
+            tags.render_tags_html(
+                ["Flagged", "Flagged::multilingual"],
+                {"ignored_tags": ["Flagged"], "ignore_subtags": True},
+            ),
+            "",
+        )
+        rendered = tags.render_tags_html(
+            ["Flagged", "Flagged::multilingual"],
+            {"ignored_tags": ["Flagged"], "ignore_subtags": False},
+        )
+        self.assertNotIn('data-tag="Flagged"', rendered)
+        self.assertIn('data-tag="Flagged::multilingual"', rendered)
+
     def test_format_tag_label_leaf_and_separators(self) -> None:
         self.assertEqual(
             tags.format_tag_label("CS::data_structures::red-black_tree"),

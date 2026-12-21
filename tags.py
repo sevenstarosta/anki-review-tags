@@ -13,6 +13,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "leaf_tag_only": True,
     "replace_underscores_and_hyphens": True,
     "ignored_tags": [],
+    "ignore_subtags": True,
 }
 
 _SAFE_UNQUOTED_TAG_RE = re.compile(r"^[A-Za-z0-9_.:/-]+$")
@@ -92,9 +93,24 @@ def should_show_for_kind(kind: str, config: Mapping[str, Any]) -> bool:
     return False
 
 
+def _is_tag_ignored(
+    tag_lower: str,
+    ignored_lower: set[str],
+    *,
+    ignore_subtags: bool,
+) -> bool:
+    if tag_lower in ignored_lower:
+        return True
+    if not ignore_subtags:
+        return False
+    return any(tag_lower.startswith(f"{ignored}::") for ignored in ignored_lower)
+
+
 def filter_tags(
     tags: Iterable[str],
     ignored_tags: Iterable[str] = (),
+    *,
+    ignore_subtags: bool = True,
 ) -> list[str]:
     ignored_lower = {
         tag.strip().lower()
@@ -111,7 +127,9 @@ def filter_tags(
         if not tag:
             continue
         key = tag.lower()
-        if key in ignored_lower or key in seen_lower:
+        if key in seen_lower or _is_tag_ignored(
+            key, ignored_lower, ignore_subtags=ignore_subtags
+        ):
             continue
         seen_lower.add(key)
         result.append(tag)
@@ -148,7 +166,11 @@ def render_tags_html(
     config: Mapping[str, Any] | None = None,
 ) -> str:
     cfg = merge_config(config)
-    visible_tags = filter_tags(tags, cfg.get("ignored_tags", ()))
+    visible_tags = filter_tags(
+        tags,
+        cfg.get("ignored_tags", ()),
+        ignore_subtags=bool(cfg.get("ignore_subtags", True)),
+    )
     if not visible_tags:
         return ""
 
