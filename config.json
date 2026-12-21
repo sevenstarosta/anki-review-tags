@@ -1,0 +1,8 @@
+{
+    "show_on_question": true,
+    "show_on_answer": true,
+    "show_in_preview": true,
+    "leaf_tag_only": true,
+    "replace_underscores_and_hyphens": true,
+    "ignored_tags": []
+}

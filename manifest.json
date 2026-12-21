@@ -1,0 +1,6 @@
+{
+    "package": "anki_review_tags",
+    "name": "Clickable Review Tags",
+    "conflicts": [],
+    "min_point_version": 45
+}
